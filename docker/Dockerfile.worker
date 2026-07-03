@@ -1,0 +1,20 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+RUN apk add --no-cache python3 make g++
+COPY package.json package-lock.json* ./
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/worker/package.json ./apps/worker/
+RUN npm install --workspace=@codeatlas/shared --workspace=@codeatlas/worker
+COPY packages/shared ./packages/shared
+COPY apps/worker ./apps/worker
+RUN npm run build -w @codeatlas/shared && npm run build -w @codeatlas/worker
+
+FROM node:20-alpine
+WORKDIR /app
+RUN apk add --no-cache python3 make g++ git
+ENV NODE_ENV=production
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/shared ./packages/shared
+COPY --from=builder /app/apps/worker ./apps/worker
+CMD ["node", "apps/worker/dist/index.js"]

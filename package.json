@@ -1,0 +1,25 @@
+{
+  "name": "codeatlas-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered software intelligence platform for GitHub repositories",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm run dev -w @codeatlas/api\" \"npm run dev -w @codeatlas/worker\" \"npm run dev -w @codeatlas/web\"",
+    "build": "npm run build -w @codeatlas/shared && npm run build -w @codeatlas/api && npm run build -w @codeatlas/worker && npm run build -w @codeatlas/web",
+    "db:migrate": "npm run db:migrate -w @codeatlas/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "lint": "npm run lint -w @codeatlas/api -w @codeatlas/web --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
